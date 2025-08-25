@@ -417,7 +417,7 @@ class MTGService:
             )
         return None
     
-    async def search_cards(self, name: str, limit: int = 20, language: str = "en") -> List[Card]:
+    async def search_cards(self, name: str, limit: int = 20, language: str = "en", set_id: Optional[str] = None) -> List[Card]:
         """Search Magic: The Gathering cards with multi-language support"""
         try:
             await self.rate_limit()
@@ -425,6 +425,10 @@ class MTGService:
             url = f"{self.base_url}/cards/search"
             # Build query with language support
             query_parts = [f'name:"{name}"']
+            
+            # Add set filter if provided
+            if set_id:
+                query_parts.append(f'set:{set_id}')
             
             # Add language filter for Korean, German, Japanese
             if language == "ko":
