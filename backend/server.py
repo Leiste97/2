@@ -536,7 +536,7 @@ class MTGService:
             cards = []
             
             for card_data in data.get("data", [])[:limit]:
-                price_data = self._extract_price_data(card_data)
+                price_data = self._extract_price_data(card_data, language)
                 
                 # Use printed name if available for non-English languages
                 card_name = card_data["name"]
