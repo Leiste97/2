@@ -98,20 +98,38 @@ function App() {
     try {
       console.log('Loading card sets...');
       console.log('API URL:', `${API}/sets`);
-      const response = await axios.get(`${API}/sets`);
-      console.log('Sets response:', response.data);
-      console.log('Sets data:', response.data.sets);
-      setCardSets(response.data.sets || []);
-      console.log('Card sets loaded:', response.data.sets?.length || 0);
+      
+      const response = await axios.get(`${API}/sets`, {
+        timeout: 10000, // 10 second timeout
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      console.log('Sets response received');
+      console.log('Response status:', response.status);
+      console.log('Response data:', response.data);
+      console.log('Sets array:', response.data.sets);
+      
+      if (response.data && response.data.sets) {
+        setCardSets(response.data.sets);
+        console.log('Card sets state updated:', response.data.sets.length, 'sets');
+      } else {
+        console.log('No sets data in response');
+        setCardSets([]);
+      }
     } catch (error) {
       console.error('Failed to load card sets:', error);
       console.error('Error details:', {
         message: error.message,
         status: error.response?.status,
         statusText: error.response?.statusText,
-        data: error.response?.data
+        data: error.response?.data,
+        code: error.code
       });
-      toast.error("Failed to load card sets");
+      toast.error(`Failed to load card sets: ${error.message}`);
+      setCardSets([]); // Set empty array on error
     }
   };
 
