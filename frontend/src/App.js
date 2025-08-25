@@ -43,12 +43,13 @@ function App() {
   const [loadingSets, setLoadingSets] = useState(false);
   const [activeTab, setActiveTab] = useState("search");
   
-  const handleTabChange = (value) => {
-    console.log('Tab changing from', activeTab, 'to', value);
-    setActiveTab(value);
-    if (value === "sets" && cardSets.length === 0 && !loadingSets) {
-      console.log('Loading card sets for sets tab');
-      loadCardSets();
+  const switchToTab = (tabName) => {
+    console.log('Switching to tab:', tabName);
+    setActiveTab(tabName);
+    
+    if (tabName === "sets" && cardSets.length === 0 && !loadingSets) {
+      console.log('Auto-loading sets for sets tab');
+      setTimeout(() => loadCardSets(), 100); // Small delay to ensure state is updated
     }
   };
   
