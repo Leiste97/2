@@ -66,7 +66,6 @@ function App() {
     const loadInitialData = async () => {
       if (isMounted) {
         await loadCollections();
-        await loadCardSets();
       }
     };
     
