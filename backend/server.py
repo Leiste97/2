@@ -155,7 +155,7 @@ class PokemonService:
         
         return search_term  # Return original if no translation found
     
-    async def search_cards(self, name: str, limit: int = 20, language: str = "en") -> List[Card]:
+    async def search_cards(self, name: str, limit: int = 20, language: str = "en", set_id: Optional[str] = None) -> List[Card]:
         """Search Pokemon cards by name with multi-language support"""
         try:
             # Convert foreign language search terms to English for API query
@@ -166,8 +166,14 @@ class PokemonService:
                     search_term = english_equivalent
             
             url = f"{self.base_url}/cards"
+            query_parts = [f'name:"{search_term}"']
+            
+            # Add set filter if provided
+            if set_id:
+                query_parts.append(f'set.id:{set_id}')
+            
             params = {
-                "q": f'name:"{search_term}"',
+                "q": " ".join(query_parts),
                 "pageSize": limit
             }
             
