@@ -44,8 +44,10 @@ function App() {
   const [activeTab, setActiveTab] = useState("search");
   
   const handleTabChange = (value) => {
+    console.log('Tab changing from', activeTab, 'to', value);
     setActiveTab(value);
     if (value === "sets" && cardSets.length === 0 && !loadingSets) {
+      console.log('Loading card sets for sets tab');
       loadCardSets();
     }
   };
