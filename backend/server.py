@@ -85,6 +85,62 @@ class PokemonService:
     def __init__(self):
         self.client = httpx.AsyncClient(timeout=30.0)
         self.base_url = "https://api.pokemontcg.io/v2"
+        
+        # Popular card name translations for demonstration
+        self.name_translations = {
+            "ko": {  # Korean
+                "charizard": "리자몽",
+                "pikachu": "피카츄",
+                "blastoise": "거북왕",
+                "venusaur": "이상해꽃",
+                "mewtwo": "뮤츠",
+                "mew": "뮤",
+                "lucario": "루카리오",
+                "gardevoir": "가디안"
+            },
+            "de": {  # German
+                "charizard": "Glurak",
+                "pikachu": "Pikachu",
+                "blastoise": "Turtok",
+                "venusaur": "Bisaflor",
+                "mewtwo": "Mewtu",
+                "mew": "Mew",
+                "lucario": "Lucario",
+                "gardevoir": "Guardevoir"
+            },
+            "ja": {  # Japanese
+                "charizard": "リザードン",
+                "pikachu": "ピカチュウ",
+                "blastoise": "カメックス",
+                "venusaur": "フシギバナ",
+                "mewtwo": "ミュウツー",
+                "mew": "ミュウ",
+                "lucario": "ルカリオ",
+                "gardevoir": "サーナイト"
+            }
+        }
+    
+    def get_translated_name(self, english_name: str, target_language: str) -> str:
+        """Get translated card name if available"""
+        if target_language == "en" or target_language not in self.name_translations:
+            return english_name
+            
+        translations = self.name_translations[target_language]
+        return translations.get(english_name.lower(), english_name)
+    
+    def search_by_translated_name(self, search_term: str, language: str) -> str:
+        """Convert foreign language search to English for API query"""
+        if language == "en":
+            return search_term
+            
+        # Reverse lookup: find English name from translated name
+        for lang, translations in self.name_translations.items():
+            if lang == language:
+                for english_name, translated_name in translations.items():
+                    if translated_name.lower() == search_term.lower():
+                        return english_name
+        
+        return search_term  # Return original if no translation found
     
     async def search_cards(self, name: str, limit: int = 20, language: str = "en") -> List[Card]:
         """Search Pokemon cards by name with multi-language support"""
