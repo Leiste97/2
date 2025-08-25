@@ -460,7 +460,9 @@ function App() {
         {/* Tab Content */}
         <div className="space-y-8">
 
-          <TabsContent value="search" className="space-y-6">
+        {/* Search Tab Content */}
+        {activeTab === "search" && (
+          <div className="space-y-6">
             {/* Search Section */}
             <Card className="bg-white/80 backdrop-blur-sm border-indigo-200">
               <CardHeader>
