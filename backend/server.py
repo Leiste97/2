@@ -516,29 +516,30 @@ mtg_service = MTGService()
 async def search_cards(
     query: str = Query(..., min_length=2, description="Card name to search"),
     game: Optional[GameType] = Query(None, description="Filter by game type"),
+    language: str = Query("en", description="Language code (en, ko, de, ja)"),
     limit: int = Query(20, ge=1, le=50, description="Max results"),
-    language: str = Query("en", description="Language code (en, ko, de, ja)")
+    set_id: Optional[str] = Query(None, description="Filter by specific set ID")
 ):
-    """Search for trading cards across all games or specific game with language support"""
+    """Search for trading cards across all games or specific game with optional set filtering"""
     results = []
     
     try:
         if game is None or game == GameType.pokemon:
-            pokemon_cards = await pokemon_service.search_cards(query, limit, language)
-            results.extend(pokemon_cards)
+            pokemon_results = await pokemon_service.search_cards(query, limit, language, set_id)
+            results.extend(pokemon_results)
         
         if game is None or game == GameType.yugioh:
-            yugioh_cards = await yugioh_service.search_cards(query, limit, language)
-            results.extend(yugioh_cards)
-        
+            yugioh_results = await yugioh_service.search_cards(query, limit, language, set_id)
+            results.extend(yugioh_results)
+            
         if game is None or game == GameType.mtg:
-            mtg_cards = await mtg_service.search_cards(query, limit, language)
-            results.extend(mtg_cards)
+            mtg_results = await mtg_service.search_cards(query, limit, language, set_id)
+            results.extend(mtg_results)
         
-        # Sort by relevance (name similarity) and limit
-        results = sorted(results, key=lambda x: x.name.lower().find(query.lower()))[:limit]
+        # Sort results by relevance and limit total results
+        results = sorted(results, key=lambda x: x.name.lower().find(query.lower()) if query else 0)[:limit]
         
-        return {"cards": results, "total": len(results)}
+        return {"cards": results, "total": len(results), "language": language}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Search failed: {str(e)}")
 
