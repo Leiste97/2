@@ -329,7 +329,7 @@ function App() {
                         <SelectValue placeholder="All Games" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">All Games</SelectItem>
+                        <SelectItem value="all">All Games</SelectItem>
                         <SelectItem value="pokemon">Pokémon</SelectItem>
                         <SelectItem value="yugioh">Yu-Gi-Oh!</SelectItem>
                         <SelectItem value="mtg">Magic: The Gathering</SelectItem>
