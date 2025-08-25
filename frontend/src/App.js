@@ -73,7 +73,7 @@ function App() {
       const response = await axios.get(`${API}/cards/search`, {
         params: {
           query: searchQuery,
-          game: selectedGame || undefined,
+          game: selectedGame === "all" ? undefined : selectedGame,
           limit: 20
         }
       });
