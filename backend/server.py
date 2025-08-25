@@ -91,13 +91,7 @@ class PokemonService:
     async def search_cards(self, name: str, limit: int = 20, language: str = "en") -> List[Card]:
         """Search Pokemon cards by name with multi-language support"""
         try:
-            # For Korean, German, Japanese - try TCGdx API first
-            if language in ["ko", "de", "ja"]:
-                tcgdx_results = await self.search_cards_tcgdx(name, limit, language)
-                if tcgdx_results:
-                    return tcgdx_results
-                    
-            # Fallback to official Pokemon TCG API (English only)
+            # Use official Pokemon TCG API for all languages
             url = f"{self.base_url}/cards"
             params = {
                 "q": f'name:"{name}"',
@@ -132,9 +126,17 @@ class PokemonService:
                             last_updated=card_data["tcgplayer"].get("updatedAt")
                         )
                 
+                # Get language-specific name if available from card data
+                card_name = card_data["name"]
+                language_note = None
+                
+                # For non-English languages, add a note about language availability
+                if language != "en":
+                    language_note = f"Card name shown in English (native {language.upper()} names coming soon)"
+                
                 card = Card(
                     external_id=card_data["id"],
-                    name=card_data["name"],
+                    name=card_name,
                     set_name=card_data["set"]["name"],
                     set_id=card_data["set"]["id"],
                     number=card_data["number"],
@@ -148,7 +150,8 @@ class PokemonService:
                         "hp": card_data.get("hp"),
                         "types": card_data.get("types", []),
                         "artist": card_data.get("artist"),
-                        "language": language
+                        "language": language,
+                        "language_note": language_note
                     }
                 )
                 cards.append(card)
