@@ -68,6 +68,10 @@ function App() {
       return;
     }
 
+    console.log("Starting search for:", searchQuery);
+    console.log("API URL:", API);
+    console.log("Selected game:", selectedGame);
+
     setLoading(true);
     try {
       const response = await axios.get(`${API}/cards/search`, {
@@ -77,9 +81,11 @@ function App() {
           limit: 20
         }
       });
+      console.log("Search response:", response.data);
       setSearchResults(response.data.cards || []);
       toast.success(`Found ${response.data.cards?.length || 0} cards`);
     } catch (error) {
+      console.error("Search error:", error);
       toast.error("Search failed. Please try again.");
       setSearchResults([]);
     } finally {
