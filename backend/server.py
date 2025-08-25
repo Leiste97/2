@@ -186,8 +186,8 @@ class PokemonService:
                 english_name = card_data["name"]
                 translated_name = self.get_translated_name(english_name, language)
                 
-                # Use translated name if different from English
-                display_name = translated_name if translated_name != english_name else english_name
+                # Use translated name if different from English, otherwise use English
+                display_name = translated_name if language != "en" and translated_name != english_name else english_name
                 
                 # Add language info
                 language_note = None
@@ -195,7 +195,7 @@ class PokemonService:
                     if translated_name != english_name:
                         language_note = f"Translated to {language.upper()}"
                     else:
-                        language_note = f"Translation to {language.upper()} not available"
+                        language_note = f"Translation to {language.upper()} not available, showing English"
                 
                 card = Card(
                     external_id=card_data["id"],
@@ -215,6 +215,7 @@ class PokemonService:
                         "artist": card_data.get("artist"),
                         "language": language,
                         "english_name": english_name,
+                        "translated_name": translated_name if language != "en" else None,
                         "language_note": language_note
                     }
                 )
