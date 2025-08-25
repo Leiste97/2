@@ -40,7 +40,7 @@ function App() {
   const [cardSets, setCardSets] = useState([]);
   const [selectedSet, setSelectedSet] = useState(null);
   const [viewMode, setViewMode] = useState("grid");
-  const [loadingSets, setLoadingSets] = useState(false);
+  const [activeTab, setActiveTab] = useState("search");
   
   const [newCollection, setNewCollection] = useState({
     name: "",
