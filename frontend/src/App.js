@@ -85,12 +85,20 @@ function App() {
   const loadCardSets = async () => {
     try {
       console.log('Loading card sets...');
+      console.log('API URL:', `${API}/sets`);
       const response = await axios.get(`${API}/sets`);
       console.log('Sets response:', response.data);
+      console.log('Sets data:', response.data.sets);
       setCardSets(response.data.sets || []);
       console.log('Card sets loaded:', response.data.sets?.length || 0);
     } catch (error) {
       console.error('Failed to load card sets:', error);
+      console.error('Error details:', {
+        message: error.message,
+        status: error.response?.status,
+        statusText: error.response?.statusText,
+        data: error.response?.data
+      });
       toast.error("Failed to load card sets");
     }
   };
