@@ -328,26 +328,32 @@ function App() {
   const searchCardsBySet = async (setId, gameName) => {
     try {
       setLoading(true);
-      // Search for cards in this specific set
+      console.log('Searching cards in set:', setId, 'for game:', gameName);
+      
+      // Search for cards in this specific set - use any query to get all cards in set
       const response = await axios.get(`${API}/cards/search`, {
         params: {
-          query: "",  // Empty query to get all cards
+          query: "a",  // Short query to get cards in set
           game: gameName,
-          set: setId,
+          set_id: setId,
           limit: 50
-        }
+        },
+        timeout: 15000
       });
+      
       setSearchResults(response.data.cards || []);
       
       // Switch to search tab to show results
-      const searchTab = document.querySelector('[role="tab"][value="search"]');
-      if (searchTab) {
-        searchTab.click();
-      }
+      setActiveTab("search");
       
       toast.success(`Found ${response.data.cards?.length || 0} cards in set`);
     } catch (error) {
-      toast.error("Failed to search cards in set");
+      console.error('Set search error:', error);
+      if (error.code === 'ECONNABORTED') {
+        toast.error("Set search timed out. Please try again.");
+      } else {
+        toast.error("Failed to search cards in set");
+      }
     } finally {
       setLoading(false);
     }
