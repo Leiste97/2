@@ -161,57 +161,6 @@ class PokemonService:
             logging.error(f"Pokemon API error: {str(e)}")
             return []
     
-    async def search_cards_tcgdx(self, name: str, limit: int, language: str) -> List[Card]:
-        """Search Pokemon cards using TCGdx API for multi-language support"""
-        try:
-            # Map language codes for TCGdx
-            lang_map = {"ko": "ko", "de": "de", "ja": "ja", "en": "en"}
-            api_lang = lang_map.get(language, "en")
-            
-            url = f"https://api.tcgdx.net/v2/{api_lang}/cards"
-            params = {
-                "name": name,
-                "limit": limit
-            }
-            
-            response = await self.client.get(url, params=params)
-            if response.status_code != 200:
-                return []
-                
-            data = response.json()
-            cards = []
-            
-            for card_data in data:
-                # Mock pricing since TCGdx doesn't include pricing
-                pricing = PriceData(
-                    market_price=round(10.0 + (hash(card_data.get("name", "")) % 200), 2),
-                    currency="USD"
-                )
-                
-                card = Card(
-                    external_id=card_data.get("id", ""),
-                    name=card_data.get("name", ""),
-                    set_name=card_data.get("set", {}).get("name", "Unknown Set"),
-                    set_id=card_data.get("set", {}).get("id", ""),
-                    number=card_data.get("localId", ""),
-                    rarity=card_data.get("rarity", "Unknown"),
-                    image_url=card_data.get("image", {}).get("large"),
-                    game=GameType.pokemon,
-                    pricing=pricing,
-                    additional_info={
-                        "types": card_data.get("types", []),
-                        "hp": card_data.get("hp"),
-                        "language": language,
-                        "source": "tcgdx"
-                    }
-                )
-                cards.append(card)
-            
-            return cards
-        except Exception as e:
-            logging.error(f"TCGdx API error: {str(e)}")
-            return []
-    
     async def get_sets(self, limit: int = 50) -> List[CardSet]:
         """Get Pokemon card sets"""
         try:
