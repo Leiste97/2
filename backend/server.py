@@ -86,7 +86,7 @@ class PokemonService:
         self.client = httpx.AsyncClient(timeout=30.0)
         self.base_url = "https://api.pokemontcg.io/v2"
     
-    async def search_cards(self, name: str, limit: int = 20) -> List[Card]:
+    async def search_cards(self, name: str, limit: int = 20, language: str = "en") -> List[Card]:
         """Search Pokemon cards by name"""
         try:
             url = f"{self.base_url}/cards"
