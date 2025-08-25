@@ -575,9 +575,12 @@ function App() {
                 </div>
               </div>
             )}
-          </TabsContent>
+          </div>
+        )}
 
-          <TabsContent value="collections" className="space-y-6">
+        {/* Collections Tab Content */}
+        {activeTab === "collections" && (
+          <div className="space-y-6">
             {/* Create Collection */}
             <Card className="bg-white/80 backdrop-blur-sm border-indigo-200">
               <CardHeader>
