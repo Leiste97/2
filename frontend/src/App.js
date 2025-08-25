@@ -611,7 +611,11 @@ function App() {
             </div>
           </TabsContent>
 
-          <TabsContent value="sets" className="space-y-6">
+          <TabsContent value="sets" className="space-y-6" onFocus={() => {
+            if (cardSets.length === 0 && !loadingSets) {
+              loadCardSets();
+            }
+          }}>
             <Card className="bg-white/80 backdrop-blur-sm border-indigo-200">
               <CardHeader>
                 <CardTitle className="text-2xl font-bold text-gray-800 flex items-center gap-2">
@@ -621,14 +625,27 @@ function App() {
                 <CardDescription>
                   Explore complete sets from all supported games
                 </CardDescription>
+                <div className="pt-2">
+                  <Button 
+                    onClick={loadCardSets}
+                    disabled={loadingSets}
+                    className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
+                  >
+                    {loadingSets ? "Loading..." : "Load Card Sets"}
+                  </Button>
+                </div>
               </CardHeader>
             </Card>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {console.log('Rendering sets, cardSets length:', cardSets.length)}
-              {cardSets.length === 0 ? (
+              {loadingSets ? (
                 <div className="col-span-full text-center py-8">
                   <p className="text-gray-500 text-lg">Loading card sets...</p>
+                </div>
+              ) : cardSets.length === 0 ? (
+                <div className="col-span-full text-center py-8">
+                  <p className="text-gray-500 text-lg">Click "Load Card Sets" to browse available sets</p>
                 </div>
               ) : (
                 cardSets.map((cardSet, index) => (
