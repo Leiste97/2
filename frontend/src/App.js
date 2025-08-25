@@ -352,7 +352,7 @@ function App() {
                   Search Trading Cards
                 </CardTitle>
                 <CardDescription>
-                  Search across Pokémon, Yu-Gi-Oh!, and Magic: The Gathering cards
+                  Search across Pokémon, Yu-Gi-Oh!, and Magic: The Gathering cards in multiple languages
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
