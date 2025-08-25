@@ -549,9 +549,16 @@ function App() {
             </Card>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {cardSets.map((cardSet, index) => (
-                <SetCard key={`${cardSet.id}-${index}`} cardSet={cardSet} />
-              ))}
+              {console.log('Rendering sets, cardSets length:', cardSets.length)}
+              {cardSets.length === 0 ? (
+                <div className="col-span-full text-center py-8">
+                  <p className="text-gray-500 text-lg">Loading card sets...</p>
+                </div>
+              ) : (
+                cardSets.map((cardSet, index) => (
+                  <SetCard key={`${cardSet.id}-${index}`} cardSet={cardSet} />
+                ))
+              )}
             </div>
           </TabsContent>
         </Tabs>
