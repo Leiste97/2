@@ -480,22 +480,23 @@ mtg_service = MTGService()
 async def search_cards(
     query: str = Query(..., min_length=2, description="Card name to search"),
     game: Optional[GameType] = Query(None, description="Filter by game type"),
-    limit: int = Query(20, ge=1, le=50, description="Max results")
+    limit: int = Query(20, ge=1, le=50, description="Max results"),
+    language: str = Query("en", description="Language code (en, ko, de, ja)")
 ):
-    """Search for trading cards across all games or specific game"""
+    """Search for trading cards across all games or specific game with language support"""
     results = []
     
     try:
         if game is None or game == GameType.pokemon:
-            pokemon_cards = await pokemon_service.search_cards(query, limit)
+            pokemon_cards = await pokemon_service.search_cards(query, limit, language)
             results.extend(pokemon_cards)
         
         if game is None or game == GameType.yugioh:
-            yugioh_cards = await yugioh_service.search_cards(query, limit)
+            yugioh_cards = await yugioh_service.search_cards(query, limit, language)
             results.extend(yugioh_cards)
         
         if game is None or game == GameType.mtg:
-            mtg_cards = await mtg_service.search_cards(query, limit)
+            mtg_cards = await mtg_service.search_cards(query, limit, language)
             results.extend(mtg_cards)
         
         # Sort by relevance (name similarity) and limit
