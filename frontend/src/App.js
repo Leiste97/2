@@ -430,7 +430,7 @@ function App() {
         {/* Manual Tab Navigation */}
         <div className="grid w-full grid-cols-3 bg-white/80 backdrop-blur-sm border border-indigo-200 rounded-lg p-1 mb-8">
           <button 
-            onClick={() => handleTabChange("search")}
+            onClick={() => switchToTab("search")}
             className={`flex items-center justify-center gap-2 py-3 px-4 rounded-md transition-all ${
               activeTab === "search" 
                 ? "bg-white shadow-sm text-indigo-600 font-medium" 
@@ -441,7 +441,7 @@ function App() {
             Search Cards
           </button>
           <button 
-            onClick={() => handleTabChange("collections")}
+            onClick={() => switchToTab("collections")}
             className={`flex items-center justify-center gap-2 py-3 px-4 rounded-md transition-all ${
               activeTab === "collections" 
                 ? "bg-white shadow-sm text-indigo-600 font-medium" 
@@ -452,7 +452,7 @@ function App() {
             My Collections
           </button>
           <button 
-            onClick={() => handleTabChange("sets")}
+            onClick={() => switchToTab("sets")}
             className={`flex items-center justify-center gap-2 py-3 px-4 rounded-md transition-all ${
               activeTab === "sets" 
                 ? "bg-white shadow-sm text-indigo-600 font-medium" 
