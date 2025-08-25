@@ -158,12 +158,10 @@ class PokemonService:
     async def search_cards(self, name: str, limit: int = 20, language: str = "en") -> List[Card]:
         """Search Pokemon cards by name with multi-language support"""
         try:
-            # Convert foreign language search terms to English for API query
-            english_search_term = self.search_by_translated_name(name, language)
-            
+            # For debugging, let's simplify and just search with the original name first
             url = f"{self.base_url}/cards"
             params = {
-                "q": f'name:"{english_search_term}"',
+                "q": f'name:"{name}"',
                 "pageSize": limit
             }
             
@@ -197,15 +195,18 @@ class PokemonService:
                 
                 # Get language-specific name
                 english_name = card_data["name"]
-                translated_name = self.get_translated_name(english_name, language)
+                display_name = english_name  # Start with English name
                 
-                # Use translated name if different from English, otherwise use English
-                display_name = translated_name if language != "en" and translated_name != english_name else english_name
+                # Apply translation if available
+                if language != "en":
+                    translated_name = self.get_translated_name(english_name, language)
+                    if translated_name != english_name:
+                        display_name = translated_name
                 
                 # Add language info
                 language_note = None
                 if language != "en":
-                    if translated_name != english_name:
+                    if display_name != english_name:
                         language_note = f"Translated to {language.upper()}"
                     else:
                         language_note = f"Translation to {language.upper()} not available, showing English"
@@ -228,7 +229,6 @@ class PokemonService:
                         "artist": card_data.get("artist"),
                         "language": language,
                         "english_name": english_name,
-                        "translated_name": translated_name if language != "en" else None,
                         "language_note": language_note
                     }
                 )
