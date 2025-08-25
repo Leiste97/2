@@ -166,7 +166,8 @@ function App() {
           game: selectedGame === "all" ? undefined : selectedGame,
           language: selectedLanguage,
           limit: 20
-        }
+        },
+        timeout: 15000 // 15 second timeout for search
       });
       console.log("Search response:", response.data);
       setSearchResults(response.data.cards || []);
@@ -174,7 +175,11 @@ function App() {
       toast.success(`Found ${response.data.cards?.length || 0} cards`);
     } catch (error) {
       console.error("Search error:", error);
-      toast.error("Search failed. Please try again.");
+      if (error.code === 'ECONNABORTED') {
+        toast.error("Search timed out. Please try a simpler search term.");
+      } else {
+        toast.error("Search failed. Please try again.");
+      }
       setSearchResults([]);
     } finally {
       console.log("Setting loading to false");
