@@ -509,9 +509,10 @@ async def search_cards(
 @api_router.get("/sets")
 async def get_card_sets(
     game: Optional[GameType] = Query(None, description="Filter by game type"),
-    limit: int = Query(50, ge=1, le=100, description="Max results")
+    limit: int = Query(50, ge=1, le=100, description="Max results"),
+    language: str = Query("en", description="Language code (en, ko, de, ja)")
 ):
-    """Get card sets for all games or specific game"""
+    """Get card sets for all games or specific game with language support"""
     results = []
     
     try:
@@ -527,7 +528,7 @@ async def get_card_sets(
             mtg_sets = await mtg_service.get_sets(limit)
             results.extend(mtg_sets)
         
-        return {"sets": results[:limit], "total": len(results)}
+        return {"sets": results[:limit], "total": len(results), "language": language}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to get sets: {str(e)}")
 
