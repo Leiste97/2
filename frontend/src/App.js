@@ -112,6 +112,7 @@ function App() {
         params: {
           query: searchQuery,
           game: selectedGame === "all" ? undefined : selectedGame,
+          language: selectedLanguage,
           limit: 20
         }
       });
