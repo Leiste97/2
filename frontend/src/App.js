@@ -96,41 +96,48 @@ function App() {
   };
 
   const loadCardSets = async () => {
+    if (loadingSets) return; // Prevent duplicate calls
+    
+    setLoadingSets(true);
     try {
-      console.log('Loading card sets...');
-      console.log('API URL:', `${API}/sets`);
+      console.log('Starting card sets load...');
       
-      const response = await axios.get(`${API}/sets`, {
-        timeout: 10000, // 10 second timeout
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000); // 8 second timeout
+      
+      const response = await fetch(`${API}/sets`, {
+        method: 'GET',
         headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json'
-        }
+        },
+        signal: controller.signal
       });
       
-      console.log('Sets response received');
-      console.log('Response status:', response.status);
-      console.log('Response data:', response.data);
-      console.log('Sets array:', response.data.sets);
+      clearTimeout(timeoutId);
       
-      if (response.data && response.data.sets) {
-        setCardSets(response.data.sets);
-        console.log('Card sets state updated:', response.data.sets.length, 'sets');
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      console.log('Sets data received:', data);
+      
+      if (data && data.sets) {
+        setCardSets(data.sets);
+        console.log('Successfully loaded', data.sets.length, 'card sets');
       } else {
-        console.log('No sets data in response');
+        console.log('No sets in response');
         setCardSets([]);
       }
     } catch (error) {
-      console.error('Failed to load card sets:', error);
-      console.error('Error details:', {
-        message: error.message,
-        status: error.response?.status,
-        statusText: error.response?.statusText,
-        data: error.response?.data,
-        code: error.code
-      });
-      toast.error(`Failed to load card sets: ${error.message}`);
-      setCardSets([]); // Set empty array on error
+      console.error('Card sets loading failed:', error);
+      if (error.name !== 'AbortError') {
+        toast.error(`Failed to load card sets: ${error.message}`);
+      }
+      setCardSets([]);
+    } finally {
+      setLoadingSets(false);
     }
   };
 
