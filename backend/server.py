@@ -294,13 +294,17 @@ class YugiohService:
             await asyncio.sleep(1 - time_since_last)
         self.last_request_time = asyncio.get_event_loop().time()
     
-    async def search_cards(self, name: str, limit: int = 20, language: str = "en") -> List[Card]:
+    async def search_cards(self, name: str, limit: int = 20, language: str = "en", set_id: Optional[str] = None) -> List[Card]:
         """Search Yu-Gi-Oh cards by name with language support"""
         try:
             await self.rate_limit()
             
             url = f"{self.base_url}/cardinfo.php"
             params = {"fname": name}
+            
+            # Add set filter if provided
+            if set_id:
+                params["cardset"] = set_id
             
             # Add language support for German, Korean and Japanese fall back to English
             if language == "de":
