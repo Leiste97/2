@@ -646,9 +646,12 @@ function App() {
                 </Card>
               ))}
             </div>
-          </TabsContent>
+          </div>
+        )}
 
-          <TabsContent value="sets" className="space-y-6">
+        {/* Sets Tab Content */}
+        {activeTab === "sets" && (
+          <div className="space-y-6">
             <Card className="bg-white/80 backdrop-blur-sm border-indigo-200">
               <CardHeader>
                 <CardTitle className="text-2xl font-bold text-gray-800 flex items-center gap-2">
