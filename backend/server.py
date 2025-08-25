@@ -291,7 +291,7 @@ class MTGService:
             await asyncio.sleep(0.1 - time_since_last)
         self.last_request_time = asyncio.get_event_loop().time()
     
-    async def search_cards(self, name: str, limit: int = 20) -> List[Card]:
+    async def search_cards(self, name: str, limit: int = 20, language: str = "en") -> List[Card]:
         """Search Magic: The Gathering cards"""
         try:
             await self.rate_limit()
