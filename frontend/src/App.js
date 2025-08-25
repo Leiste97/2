@@ -33,6 +33,7 @@ function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [selectedGame, setSelectedGame] = useState("all");
+  const [selectedLanguage, setSelectedLanguage] = useState("en");
   const [loading, setLoading] = useState(false);
   const [collections, setCollections] = useState([]);
   const [currentCollection, setCurrentCollection] = useState(null);
