@@ -472,14 +472,31 @@ class MTGService:
             await asyncio.sleep(0.1 - time_since_last)
         self.last_request_time = asyncio.get_event_loop().time()
     
-    def _extract_price_data(self, card_data: dict) -> Optional[PriceData]:
-        """Extract pricing data from Scryfall card data"""
+    def _extract_price_data(self, card_data: dict, language: str = "en") -> Optional[PriceData]:
+        """Extract pricing data from Scryfall card data with language-specific pricing"""
         prices = card_data.get("prices", {})
-        if prices.get("usd"):
+        if not prices:
+            return None
+        
+        # For German language, prioritize EUR prices (CardMarket)
+        if language == "de":
+            eur_price = prices.get("eur")
+            if eur_price:
+                return PriceData(
+                    market_price=float(eur_price),
+                    currency="EUR",
+                    last_updated=None
+                )
+        
+        # For other languages, use USD prices (TCGPlayer)
+        usd_price = prices.get("usd")
+        if usd_price:
             return PriceData(
-                market_price=float(prices["usd"]),
-                currency="USD"
+                market_price=float(usd_price),
+                currency="USD", 
+                last_updated=None
             )
+            
         return None
     
     async def search_cards(self, name: str, limit: int = 20, language: str = "en", set_id: Optional[str] = None) -> List[Card]:
