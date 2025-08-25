@@ -85,8 +85,6 @@ class PokemonService:
     def __init__(self):
         self.client = httpx.AsyncClient(timeout=30.0)
         self.base_url = "https://api.pokemontcg.io/v2"
-        # TCGdx API endpoint for multi-language support
-        self.tcgdx_base_url = "https://api.tcgdx.net/v2/en"
     
     async def search_cards(self, name: str, limit: int = 20, language: str = "en") -> List[Card]:
         """Search Pokemon cards by name with multi-language support"""
