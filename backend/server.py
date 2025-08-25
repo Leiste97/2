@@ -372,13 +372,25 @@ class MTGService:
         return None
     
     async def search_cards(self, name: str, limit: int = 20, language: str = "en") -> List[Card]:
-        """Search Magic: The Gathering cards"""
+        """Search Magic: The Gathering cards with multi-language support"""
         try:
             await self.rate_limit()
             
             url = f"{self.base_url}/cards/search"
+            # Build query with language support
+            query_parts = [f'name:"{name}"']
+            
+            # Add language filter for Korean, German, Japanese
+            if language == "ko":
+                query_parts.append("lang:ko")
+            elif language == "de":
+                query_parts.append("lang:de")  
+            elif language == "ja":
+                query_parts.append("lang:ja")
+            # Default to English if not specified
+            
             params = {
-                "q": f'name:"{name}"',
+                "q": " ".join(query_parts),
                 "unique": "prints",
                 "order": "name"
             }
@@ -392,33 +404,34 @@ class MTGService:
             cards = []
             
             for card_data in data.get("data", [])[:limit]:
-                # Extract pricing
-                pricing = None
-                prices = card_data.get("prices", {})
-                if prices.get("usd"):
-                    pricing = PriceData(
-                        market_price=float(prices["usd"]),
-                        currency="USD"
-                    )
+                price_data = self._extract_price_data(card_data)
+                
+                # Use printed name if available for non-English languages
+                card_name = card_data["name"]
+                if language != "en" and card_data.get("printed_name"):
+                    card_name = card_data["printed_name"]
                 
                 card = Card(
                     external_id=card_data["id"],
-                    name=card_data["name"],
+                    name=card_name,
                     set_name=card_data["set_name"],
                     set_id=card_data["set"],
                     number=card_data["collector_number"],
                     rarity=card_data["rarity"],
                     image_url=card_data.get("image_uris", {}).get("normal"),
+                    pricing=price_data,
                     game=GameType.mtg,
-                    pricing=pricing,
                     additional_info={
                         "mana_cost": card_data.get("mana_cost"),
-                        "type_line": card_data.get("type_line"),
+                        "type_line": card_data.get("printed_type_line") if language != "en" and card_data.get("printed_type_line") else card_data.get("type_line"),
                         "oracle_text": card_data.get("oracle_text"),
+                        "printed_text": card_data.get("printed_text") if language != "en" else None,
                         "power": card_data.get("power"),
                         "toughness": card_data.get("toughness"),
                         "cmc": card_data.get("cmc"),
-                        "artist": card_data.get("artist")
+                        "artist": card_data.get("artist"),
+                        "language": language,
+                        "lang_code": card_data.get("lang")
                     }
                 )
                 cards.append(card)
