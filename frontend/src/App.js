@@ -280,8 +280,39 @@ function App() {
     </Card>
   );
 
+  const searchCardsBySet = async (setId, gameName) => {
+    try {
+      setLoading(true);
+      // Search for cards in this specific set
+      const response = await axios.get(`${API}/cards/search`, {
+        params: {
+          query: "",  // Empty query to get all cards
+          game: gameName,
+          set: setId,
+          limit: 50
+        }
+      });
+      setSearchResults(response.data.cards || []);
+      
+      // Switch to search tab to show results
+      const searchTab = document.querySelector('[role="tab"][value="search"]');
+      if (searchTab) {
+        searchTab.click();
+      }
+      
+      toast.success(`Found ${response.data.cards?.length || 0} cards in set`);
+    } catch (error) {
+      toast.error("Failed to search cards in set");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const SetCard = ({ cardSet }) => (
-    <Card className="group hover:shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer">
+    <Card 
+      className="group hover:shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer"
+      onClick={() => searchCardsBySet(cardSet.id, cardSet.game)}
+    >
       <CardHeader>
         <div className="flex items-start justify-between">
           <div>
