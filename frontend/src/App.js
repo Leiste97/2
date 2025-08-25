@@ -63,7 +63,11 @@ function App() {
   };
 
   const searchCards = async () => {
+    console.log("searchCards function called!");
+    console.log("searchQuery:", searchQuery);
+    
     if (!searchQuery.trim()) {
+      console.log("Empty search query, showing error");
       toast.error("Please enter a search term");
       return;
     }
@@ -74,6 +78,7 @@ function App() {
 
     setLoading(true);
     try {
+      console.log("Making API request...");
       const response = await axios.get(`${API}/cards/search`, {
         params: {
           query: searchQuery,
@@ -83,12 +88,14 @@ function App() {
       });
       console.log("Search response:", response.data);
       setSearchResults(response.data.cards || []);
+      console.log("Search results set:", response.data.cards?.length || 0);
       toast.success(`Found ${response.data.cards?.length || 0} cards`);
     } catch (error) {
       console.error("Search error:", error);
       toast.error("Search failed. Please try again.");
       setSearchResults([]);
     } finally {
+      console.log("Setting loading to false");
       setLoading(false);
     }
   };
