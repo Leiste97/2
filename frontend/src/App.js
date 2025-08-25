@@ -12,7 +12,7 @@ import { Label } from "./components/ui/label";
 import { Textarea } from "./components/ui/textarea";
 import { toast } from "sonner";
 import { Toaster } from "./components/ui/sonner";
-import { Search, Plus, Star, TrendingUp, Collection, GamepadIcon, Sparkles, Filter, Grid3x3, List } from "lucide-react";
+import { Search, Plus, Star, TrendingUp, FolderOpen, Gamepad2, Sparkles, Filter, Grid3X3, List } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
