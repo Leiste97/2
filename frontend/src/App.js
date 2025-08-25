@@ -41,7 +41,12 @@ function App() {
   const [selectedSet, setSelectedSet] = useState(null);
   const [viewMode, setViewMode] = useState("grid");
   const [loadingSets, setLoadingSets] = useState(false);
-  const [activeTab, setActiveTab] = useState("search");
+  const handleTabChange = (value) => {
+    setActiveTab(value);
+    if (value === "sets" && cardSets.length === 0 && !loadingSets) {
+      loadCardSets();
+    }
+  };
   
   const [newCollection, setNewCollection] = useState({
     name: "",
