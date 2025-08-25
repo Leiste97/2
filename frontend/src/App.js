@@ -291,7 +291,7 @@ function App() {
               Search Cards
             </TabsTrigger>
             <TabsTrigger value="collections" className="flex items-center gap-2">
-              <Collection className="w-4 h-4" />
+              <FolderOpen className="w-4 h-4" />
               My Collections
             </TabsTrigger>
             <TabsTrigger value="sets" className="flex items-center gap-2">
