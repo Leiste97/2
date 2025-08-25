@@ -689,8 +689,10 @@ function App() {
                 ))
               )}
             </div>
-          </TabsContent>
-        </Tabs>
+          </div>
+        )}
+        
+        </div>
       </div>
     </div>
   );
