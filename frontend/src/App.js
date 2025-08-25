@@ -52,6 +52,13 @@ function App() {
     mtg: { name: "Magic: The Gathering", color: "bg-blue-500" }
   };
 
+  const languageOptions = {
+    en: { name: "English", flag: "🇺🇸" },
+    ko: { name: "한국어", flag: "🇰🇷" },
+    de: { name: "Deutsch", flag: "🇩🇪" },
+    ja: { name: "日本語", flag: "🇯🇵" }
+  };
+
   useEffect(() => {
     loadCollections();
     loadCardSets();
