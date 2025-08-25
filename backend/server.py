@@ -145,10 +145,12 @@ class PokemonService:
     async def search_cards(self, name: str, limit: int = 20, language: str = "en") -> List[Card]:
         """Search Pokemon cards by name with multi-language support"""
         try:
-            # Use official Pokemon TCG API for all languages
+            # Convert foreign language search terms to English for API query
+            english_search_term = self.search_by_translated_name(name, language)
+            
             url = f"{self.base_url}/cards"
             params = {
-                "q": f'name:"{name}"',
+                "q": f'name:"{english_search_term}"',
                 "pageSize": limit
             }
             
@@ -180,17 +182,24 @@ class PokemonService:
                             last_updated=card_data["tcgplayer"].get("updatedAt")
                         )
                 
-                # Get language-specific name if available from card data
-                card_name = card_data["name"]
-                language_note = None
+                # Get language-specific name
+                english_name = card_data["name"]
+                translated_name = self.get_translated_name(english_name, language)
                 
-                # For non-English languages, add a note about language availability
+                # Use translated name if different from English
+                display_name = translated_name if translated_name != english_name else english_name
+                
+                # Add language info
+                language_note = None
                 if language != "en":
-                    language_note = f"Card name shown in English (native {language.upper()} names coming soon)"
+                    if translated_name != english_name:
+                        language_note = f"Translated to {language.upper()}"
+                    else:
+                        language_note = f"Translation to {language.upper()} not available"
                 
                 card = Card(
                     external_id=card_data["id"],
-                    name=card_name,
+                    name=display_name,
                     set_name=card_data["set"]["name"],
                     set_id=card_data["set"]["id"],
                     number=card_data["number"],
@@ -205,6 +214,7 @@ class PokemonService:
                         "types": card_data.get("types", []),
                         "artist": card_data.get("artist"),
                         "language": language,
+                        "english_name": english_name,
                         "language_note": language_note
                     }
                 )
