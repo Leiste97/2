@@ -420,21 +420,45 @@ function App() {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 py-8">
-        <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-8">
-          <TabsList className="grid w-full grid-cols-3 bg-white/80 backdrop-blur-sm border border-indigo-200">
-            <TabsTrigger value="search" className="flex items-center gap-2">
-              <Search className="w-4 h-4" />
-              Search Cards
-            </TabsTrigger>
-            <TabsTrigger value="collections" className="flex items-center gap-2">
-              <FolderOpen className="w-4 h-4" />
-              My Collections
-            </TabsTrigger>
-            <TabsTrigger value="sets" className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4" />
-              Browse Sets
-            </TabsTrigger>
-          </TabsList>
+        {/* Manual Tab Navigation */}
+        <div className="grid w-full grid-cols-3 bg-white/80 backdrop-blur-sm border border-indigo-200 rounded-lg p-1 mb-8">
+          <button 
+            onClick={() => handleTabChange("search")}
+            className={`flex items-center justify-center gap-2 py-3 px-4 rounded-md transition-all ${
+              activeTab === "search" 
+                ? "bg-white shadow-sm text-indigo-600 font-medium" 
+                : "text-gray-600 hover:text-indigo-600"
+            }`}
+          >
+            <Search className="w-4 h-4" />
+            Search Cards
+          </button>
+          <button 
+            onClick={() => handleTabChange("collections")}
+            className={`flex items-center justify-center gap-2 py-3 px-4 rounded-md transition-all ${
+              activeTab === "collections" 
+                ? "bg-white shadow-sm text-indigo-600 font-medium" 
+                : "text-gray-600 hover:text-indigo-600"
+            }`}
+          >
+            <FolderOpen className="w-4 h-4" />
+            My Collections
+          </button>
+          <button 
+            onClick={() => handleTabChange("sets")}
+            className={`flex items-center justify-center gap-2 py-3 px-4 rounded-md transition-all ${
+              activeTab === "sets" 
+                ? "bg-white shadow-sm text-indigo-600 font-medium" 
+                : "text-gray-600 hover:text-indigo-600"
+            }`}
+          >
+            <Sparkles className="w-4 h-4" />
+            Browse Sets
+          </button>
+        </div>
+
+        {/* Tab Content */}
+        <div className="space-y-8">
 
           <TabsContent value="search" className="space-y-6">
             {/* Search Section */}
