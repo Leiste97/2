@@ -54,6 +54,15 @@ function App() {
   useEffect(() => {
     loadCollections();
     loadCardSets();
+    
+    // Add mobile-specific configurations
+    if (Capacitor.isNativePlatform()) {
+      console.log('Running on native platform');
+      // Hide splash screen after app loads
+      import('@capacitor/splash-screen').then(({ SplashScreen }) => {
+        SplashScreen.hide();
+      });
+    }
   }, []);
 
   const loadCollections = async () => {
