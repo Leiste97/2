@@ -361,6 +361,16 @@ class MTGService:
             await asyncio.sleep(0.1 - time_since_last)
         self.last_request_time = asyncio.get_event_loop().time()
     
+    def _extract_price_data(self, card_data: dict) -> Optional[PriceData]:
+        """Extract pricing data from Scryfall card data"""
+        prices = card_data.get("prices", {})
+        if prices.get("usd"):
+            return PriceData(
+                market_price=float(prices["usd"]),
+                currency="USD"
+            )
+        return None
+    
     async def search_cards(self, name: str, limit: int = 20, language: str = "en") -> List[Card]:
         """Search Magic: The Gathering cards"""
         try:
