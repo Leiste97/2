@@ -413,7 +413,7 @@ function App() {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 py-8">
-        <Tabs defaultValue="search" className="space-y-8">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
           <TabsList className="grid w-full grid-cols-3 bg-white/80 backdrop-blur-sm border border-indigo-200">
             <TabsTrigger value="search" className="flex items-center gap-2">
               <Search className="w-4 h-4" />
