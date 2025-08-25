@@ -270,7 +270,7 @@ function App() {
             </p>
             <div className="flex flex-wrap justify-center gap-4 text-sm md:text-base">
               <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2">
-                <GamepadIcon className="w-5 h-5" />
+                <Gamepad2 className="w-5 h-5" />
                 <span>Pokémon • Yu-Gi-Oh! • Magic</span>
               </div>
               <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2">
