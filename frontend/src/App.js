@@ -378,6 +378,37 @@ function App() {
                         <SelectItem value="mtg">Magic: The Gathering</SelectItem>
                       </SelectContent>
                     </Select>
+                    <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
+                      <SelectTrigger className="w-40">
+                        <SelectValue placeholder="Language" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="en">
+                          <span className="flex items-center gap-2">
+                            <span>🇺🇸</span>
+                            <span>English</span>
+                          </span>
+                        </SelectItem>
+                        <SelectItem value="ko">
+                          <span className="flex items-center gap-2">
+                            <span>🇰🇷</span>
+                            <span>한국어</span>
+                          </span>
+                        </SelectItem>
+                        <SelectItem value="de">
+                          <span className="flex items-center gap-2">
+                            <span>🇩🇪</span>
+                            <span>Deutsch</span>
+                          </span>
+                        </SelectItem>
+                        <SelectItem value="ja">
+                          <span className="flex items-center gap-2">
+                            <span>🇯🇵</span>
+                            <span>日本語</span>
+                          </span>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
                     <Button 
                       onClick={searchCards} 
                       disabled={loading}
