@@ -20,7 +20,7 @@ const API = `${BACKEND_URL}/api`;
 function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
-  const [selectedGame, setSelectedGame] = useState("");
+  const [selectedGame, setSelectedGame] = useState("all");
   const [loading, setLoading] = useState(false);
   const [collections, setCollections] = useState([]);
   const [currentCollection, setCurrentCollection] = useState(null);
