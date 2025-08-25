@@ -60,8 +60,16 @@ function App() {
   };
 
   useEffect(() => {
-    loadCollections();
-    loadCardSets();
+    let isMounted = true;
+    
+    const loadInitialData = async () => {
+      if (isMounted) {
+        await loadCollections();
+        await loadCardSets();
+      }
+    };
+    
+    loadInitialData();
     
     // Add mobile-specific configurations
     if (Capacitor.isNativePlatform()) {
@@ -71,6 +79,10 @@ function App() {
         SplashScreen.hide();
       });
     }
+    
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const loadCollections = async () => {
