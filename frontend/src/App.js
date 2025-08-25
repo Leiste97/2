@@ -179,6 +179,11 @@ function App() {
             </CardTitle>
             <CardDescription className="text-sm text-gray-600 mt-1">
               {card.set_name} • #{card.number}
+              {card.additional_info?.language && card.additional_info.language !== "en" && (
+                <span className="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                  {languageOptions[card.additional_info.language]?.flag} {languageOptions[card.additional_info.language]?.name}
+                </span>
+              )}
             </CardDescription>
           </div>
           <Badge className={`${gameTypes[card.game]?.color || "bg-gray-500"} text-white`}>
