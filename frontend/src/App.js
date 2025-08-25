@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { Toaster } from "./components/ui/sonner";
 import { Search, Plus, Star, TrendingUp, FolderOpen, Gamepad2, Sparkles, Filter, Grid3x3, List } from "lucide-react";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || window.location.origin;
 const API = `${BACKEND_URL}/api`;
 
 function App() {
