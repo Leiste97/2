@@ -260,10 +260,13 @@ class YugiohService:
             url = f"{self.base_url}/cardinfo.php"
             params = {"fname": name}
             
-            # Add language support for German, Japanese falls back to English
+            # Add language support for German, Korean and Japanese fall back to English
             if language == "de":
                 params["language"] = "de"
-            # Note: YGOPRODeck doesn't support Japanese, so we keep English for "ja"
+            # Note: YGOPRODeck doesn't support Korean ("ko") or Japanese ("ja"), so we keep English
+            elif language in ["ko", "ja"]:
+                # For Korean and Japanese, we search in English but note the limitation
+                logging.info(f"YGOPRODeck doesn't support {language}, searching in English")
             
             response = await self.client.get(url, params=params)
             response.raise_for_status()
@@ -282,9 +285,14 @@ class YugiohService:
                     currency="USD"
                 )
                 
+                # Add language info to card name for non-English languages
+                display_name = card_data["name"]
+                if language in ["ko", "ja"] and language != "en":
+                    display_name += f" ({language.upper()} data not available)"
+                
                 card = Card(
                     external_id=str(card_data["id"]),
-                    name=card_data["name"],
+                    name=display_name,
                     set_name=set_info.get("set_name", "Unknown Set"),
                     set_id=set_info.get("set_code", ""),
                     number=set_info.get("set_code", ""),
@@ -300,7 +308,8 @@ class YugiohService:
                         "atk": card_data.get("atk"),
                         "def": card_data.get("def"),
                         "description": card_data.get("desc"),
-                        "language": language
+                        "language": language,
+                        "language_note": "Korean/Japanese translations not available" if language in ["ko", "ja"] else None
                     }
                 )
                 cards.append(card)
