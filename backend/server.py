@@ -126,7 +126,20 @@ class PokemonService:
             return english_name
             
         translations = self.name_translations[target_language]
-        return translations.get(english_name.lower(), english_name)
+        # Look for exact match in card name (case-insensitive)
+        card_base_name = english_name.split("'s")[0].strip().lower()  # Handle "Blaine's Charizard" -> "charizard"
+        if "'s " in english_name.lower():
+            card_base_name = english_name.lower().split("'s ")[1].strip()
+        
+        for english_key, translated_name in translations.items():
+            if english_key in card_base_name or card_base_name in english_key:
+                if "'s " in english_name:
+                    # Keep the trainer name in English for now
+                    trainer_name = english_name.split("'s")[0]
+                    return f"{trainer_name}'s {translated_name}"
+                return translated_name
+        
+        return english_name
     
     def search_by_translated_name(self, search_term: str, language: str) -> str:
         """Convert foreign language search to English for API query"""
