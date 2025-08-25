@@ -192,12 +192,17 @@ class YugiohService:
         self.last_request_time = asyncio.get_event_loop().time()
     
     async def search_cards(self, name: str, limit: int = 20, language: str = "en") -> List[Card]:
-        """Search Yu-Gi-Oh cards by name"""
+        """Search Yu-Gi-Oh cards by name with language support"""
         try:
             await self.rate_limit()
             
             url = f"{self.base_url}/cardinfo.php"
             params = {"fname": name}
+            
+            # Add language support for German, Japanese falls back to English
+            if language == "de":
+                params["language"] = "de"
+            # Note: YGOPRODeck doesn't support Japanese, so we keep English for "ja"
             
             response = await self.client.get(url, params=params)
             response.raise_for_status()
@@ -233,7 +238,8 @@ class YugiohService:
                         "level": card_data.get("level"),
                         "atk": card_data.get("atk"),
                         "def": card_data.get("def"),
-                        "description": card_data.get("desc")
+                        "description": card_data.get("desc"),
+                        "language": language
                     }
                 )
                 cards.append(card)
