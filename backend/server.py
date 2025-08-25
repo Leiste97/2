@@ -202,7 +202,7 @@ class PokemonService:
         return search_term  # Return original if no translation found
     
     async def search_cards(self, name: str, limit: int = 20, language: str = "en", set_id: Optional[str] = None) -> List[Card]:
-        """Search Pokemon cards by name with multi-language support"""
+        """Search Pokemon cards by name with multi-language support and proper regional pricing"""
         try:
             # Convert foreign language search terms to English for API query
             search_term = name
@@ -230,49 +230,67 @@ class PokemonService:
             cards = []
             
             for card_data in data.get("data", []):
-                # Extract pricing from tcgplayer if available
+                # Get pricing based on language/region
                 pricing = None
-                if "tcgplayer" in card_data and "prices" in card_data["tcgplayer"]:
-                    prices = card_data["tcgplayer"]["prices"]
-                    if "holofoil" in prices:
-                        price_info = prices["holofoil"]
-                    elif "normal" in prices:
-                        price_info = prices["normal"]
-                    elif "1stEditionHolofoil" in prices:
-                        price_info = prices["1stEditionHolofoil"]
-                    else:
-                        price_info = list(prices.values())[0] if prices else {}
-                    
-                    if price_info:
-                        pricing = PriceData(
-                            market_price=price_info.get("market"),
-                            low_price=price_info.get("low"),
-                            high_price=price_info.get("high"),
-                            last_updated=card_data["tcgplayer"].get("updatedAt")
-                        )
-                
-                # Get language-specific name
                 english_name = card_data["name"]
-                display_name = english_name  # Start with English name
                 
-                # Apply translation if available
+                if language == "de":
+                    # For German cards, use CardMarket-style pricing in EUR
+                    german_name = self.get_translated_name(english_name, "de")
+                    pricing = await self.get_german_card_pricing(card_data["id"], german_name)
+                else:
+                    # For other languages, use US pricing from tcgplayer if available
+                    if "tcgplayer" in card_data and "prices" in card_data["tcgplayer"]:
+                        prices = card_data["tcgplayer"]["prices"]
+                        if "holofoil" in prices:
+                            price_info = prices["holofoil"]
+                        elif "normal" in prices:
+                            price_info = prices["normal"]
+                        elif "1stEditionHolofoil" in prices:
+                            price_info = prices["1stEditionHolofoil"]
+                        else:
+                            price_info = list(prices.values())[0] if prices else {}
+                        
+                        if price_info:
+                            pricing = PriceData(
+                                market_price=price_info.get("market"),
+                                low_price=price_info.get("low"),
+                                high_price=price_info.get("high"),
+                                currency="USD",
+                                last_updated=card_data["tcgplayer"].get("updatedAt")
+                            )
+                
+                # Apply translation for display
+                display_name = english_name
+                translated_set_name = card_data["set"]["name"]
+                
                 if language != "en":
                     translated_name = self.get_translated_name(english_name, language)
                     if translated_name != english_name:
                         display_name = translated_name
+                    
+                    # Translate set name for German
+                    if language == "de":
+                        translated_set_name = self.german_set_translations.get(
+                            card_data["set"]["name"], 
+                            card_data["set"]["name"]
+                        )
                 
                 # Add language info
                 language_note = None
                 if language != "en":
                     if display_name != english_name:
-                        language_note = f"Translated to {language.upper()}"
+                        if language == "de":
+                            language_note = f"Deutsche Karte mit CardMarket Preisen (EUR)"
+                        else:
+                            language_note = f"Translated to {language.upper()}"
                     else:
                         language_note = f"Translation to {language.upper()} not available, showing English"
                 
                 card = Card(
                     external_id=card_data["id"],
                     name=display_name,
-                    set_name=card_data["set"]["name"],
+                    set_name=translated_set_name,
                     set_id=card_data["set"]["id"],
                     number=card_data["number"],
                     rarity=card_data.get("rarity"),
@@ -287,7 +305,8 @@ class PokemonService:
                         "artist": card_data.get("artist"),
                         "language": language,
                         "english_name": english_name,
-                        "language_note": language_note
+                        "language_note": language_note,
+                        "market_region": "Europe" if language == "de" else "US"
                     }
                 )
                 cards.append(card)
