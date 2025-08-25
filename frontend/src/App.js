@@ -111,19 +111,13 @@ function App() {
     try {
       console.log('Starting card sets load...');
       
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000); // 8 second timeout
-      
       const response = await fetch(`${API}/sets`, {
         method: 'GET',
         headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json'
-        },
-        signal: controller.signal
+        }
       });
-      
-      clearTimeout(timeoutId);
       
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -135,15 +129,14 @@ function App() {
       if (data && data.sets) {
         setCardSets(data.sets);
         console.log('Successfully loaded', data.sets.length, 'card sets');
+        toast.success(`Loaded ${data.sets.length} card sets!`);
       } else {
         console.log('No sets in response');
         setCardSets([]);
       }
     } catch (error) {
       console.error('Card sets loading failed:', error);
-      if (error.name !== 'AbortError') {
-        toast.error(`Failed to load card sets: ${error.message}`);
-      }
+      toast.error(`Failed to load card sets: ${error.message}`);
       setCardSets([]);
     } finally {
       setLoadingSets(false);
